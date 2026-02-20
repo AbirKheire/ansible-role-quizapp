@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  author: AbKheireddine
+  description: Déploiement application Nodejs
+  min_ansible_version: 2.9
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - focal
+
+  galaxy_tags:
+    - nodejs
+    - deployment
+    - web
+    - devops
+
+dependencies: []

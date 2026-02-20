@@ -1,0 +1,46 @@
+---
+- name: Installer les prérequis (git, curl, ca-certificates)
+  ansible.builtin.apt:
+    name:
+      - git
+      - curl
+      - ca-certificates
+    state: present
+    update_cache: yes
+
+- name: Installer le script node
+  ansible.builtin.get_url:
+    url: "https://deb.nodesource.com/setup_{{ node_version }}.x"
+    dest: /tmp/nodesource_setup.sh
+    mode: "0755"
+
+- name: Exécuter le script NodeSource
+  ansible.builtin.command: bash /tmp/nodesource_setup.sh
+  args:
+    creates: /etc/apt/sources.list.d/nodesource.list
+
+- name: Installer nodejs (inclut npm)
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+    update_cache: yes
+
+- name: Cloner le dépôt git
+  ansible.builtin.git:
+    repo: https://gitlab.com/ftutorials-labs/quiz-ansible
+    dest: /tmp/quiz-ansible
+    version: main
+    update: true
+
+- name: Installer les dépendances (npm install)
+  community.general.npm:
+    path: /tmp/quiz-ansible
+    state: present
+
+- name: Lancer npm run build
+  ansible.builtin.command: npm run build
+  args:
+    chdir: /tmp/quiz-ansible
+
+- name: Installer serve global
+  ansible.builtin.command: npm install -g serve
